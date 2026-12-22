@@ -1,0 +1,24 @@
+services:
+  muckrock-foia-mcp:
+    build: .
+    image: muckrock-foia-mcp:local
+    container_name: muckrock-foia-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: http
+      MCP_PORT: "8000"
+    # Localhost only. Put an authenticating proxy (e.g. Cloudflare Tunnel +
+    # Access) in front, and/or set MCP_BEARER_TOKEN. Never publish this port
+    # openly: the server acts as your MuckRock account.
+    ports:
+      - "127.0.0.1:8770:8000"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
